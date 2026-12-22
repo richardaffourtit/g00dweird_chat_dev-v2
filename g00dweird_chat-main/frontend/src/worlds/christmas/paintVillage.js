@@ -4,16 +4,16 @@ import {
 
 // Each texture is a separate draw, so light, depth and wind can be keyed
 // independently. All drawing stays below the chat's actor and tag layers.
-export function paintVillage(painter, settings, hidden, time, moon) {
+export function paintVillage(painter, settings, hidden, time) {
     const { sprite, glow, ellipse, flakes } = painter;
-    const { lanterns, moonlight, wind, snow } = settings;
+    const { lanterns, moonlight, moon, wind, snow } = settings;
     const show = (id) => !hidden.includes(id);
-    const amber = [1, 0.40, 0.065];
+    const amber = [1, 0.36, 0.055];
     const frost = [0.32, 0.59, 1];
     const shadow = (x, y, w, h) => ellipse(x, y, w, h, [0.012, 0.021, 0.13], 0.62);
     const candle = (x, y, radius, strength = 1) => {
-        const brightness = lanterns * strength * (1 + 0.09 * Math.sin(time * 2.9 + x) + 0.06 * Math.sin(time * 5 + y));
-        glow(x, y, radius, radius, amber, brightness * 0.19);
+        const brightness = lanterns * strength * (1 + .21 * Math.sin(time * 1.55 + x) + .08 * Math.sin(time * 3.1 + y));
+        glow(x, y, radius * 1.25, radius * 1.25, amber, brightness * 0.22);
         glow(x, y, radius * 0.36, radius * 0.36, amber, brightness * 0.42);
     };
 
@@ -49,7 +49,7 @@ export function paintVillage(painter, settings, hidden, time, moon) {
     for (const [id, house] of Object.entries(COTTAGES)) {
         if (show(id)) {
             const [x, y] = house.lamp;
-            glow(x, y + 123, 123, 45, amber, lanterns * 0.83);
+            glow(x, y + 123, 159, 65, amber, lanterns * 0.72);
             shadow(x, y + 123, 27, 8);
             sprite(id, house.x, house.y, "lit");
             house.windows.forEach(([wx, wy]) => candle(wx, wy, 54, 0.66));
@@ -71,7 +71,7 @@ export function paintVillage(painter, settings, hidden, time, moon) {
         const { x, y, width, height } = TREE;
         const center = x + width / 2;
         shadow(center, y + height - 24, width * .52, 61);
-        glow(center, y + height - 9, 186, 64, amber, lanterns * .36);
+        glow(center, y + height - 9, 221, 87, amber, lanterns * .39);
         sprite("tree", x, y, "tree", width, height);
         candle(center, y + height * .08, 97, 1.6 + .65 * Math.sin(time * 2.2));
     }
@@ -81,7 +81,7 @@ export function paintVillage(painter, settings, hidden, time, moon) {
     }
     if (show("lamp")) {
         for (const [x, y] of LAMPS) {
-            glow(x, y + 161, 184, 93, amber, lanterns * 1.2);
+            glow(x, y + 161, 211, 111, amber, lanterns * (1.07 + .14 * Math.sin(time * 1.55 + x)));
             shadow(x, y + 186, 42, 12);
             sprite("lamp", x - 33, y - 72, "lit");
             candle(x, y, 109, 1.65);

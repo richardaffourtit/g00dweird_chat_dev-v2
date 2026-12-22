@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Eye, EyeOff, Layers, Pause, Play, RotateCcw, SlidersHorizontal } from "lucide-react";
 import ChristmasScene from "./ChristmasScene";
-import { BOUGHS, DEFAULTS, LAYERS } from "./village";
+import { BOUGHS, DEFAULTS, LAYERS, SIZE } from "./village";
 import "./ChristmasLab.css";
 
 const CONTROLS = {
@@ -18,8 +18,16 @@ const CONTROLS = {
     ],
 };
 
+function reading(id, values) {
+    if (id === "exposure") return `${values.exposure.toFixed(2)} EV`;
+    const value = id === "moonX" && values.moon ? values.moon[0] / SIZE : values[id];
+    if (id === "moonX" && (value < 0 || value > 1)) return "—";
+    return Math.round(value * 100) + "%";
+}
+
 export default function ChristmasLab() {
     const [settings, setSettings] = useState(DEFAULTS);
+    const [sample, setSample] = useState(DEFAULTS);
     const [paused, setPaused] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     useEffect(() => {
         const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -67,7 +75,8 @@ export default function ChristmasLab() {
                     </button>
                 </header>
                 <div className="village-stage">
-                    <ChristmasScene settings={settings} paused={paused} hidden={disabled} onStatus={setStatus} />
+                    <ChristmasScene settings={settings} paused={paused} hidden={disabled}
+                        onStatus={setStatus} onSample={setSample} />
                 </div>
                 <aside aria-label="Village controls">
                     {status === "fallback" ? (
@@ -114,13 +123,13 @@ export default function ChristmasLab() {
                                 <div className="village-sliders">
                                     {Object.entries(CONTROLS).map(([group, sliders]) => (
                                         <section key={group}>
-                                            <h2 className="font-pixel">{group}</h2>
+                                            <h2 className="font-pixel">{group}<span>Base</span><span>Live</span></h2>
                                             {sliders.map(([id, name, min, max]) => {
                                                 const value = settings[id];
-                                                const display = id === "exposure" ? `${value.toFixed(2)} EV` : `${Math.round(value * 100)}%`;
+                                                const display = reading(id, settings);
                                                 return (
                                                     <label key={id}>
-                                                        {name}<span>{display}</span>
+                                                        {name}<span>{display}</span><span>{reading(id, sample)}</span>
                                                         <input type="range" aria-label={name} aria-valuetext={display}
                                                             min={min} max={max} step="0.01" value={value}
                                                             style={{ "--fill": `${100 * (value - min) / (max - min)}%` }}

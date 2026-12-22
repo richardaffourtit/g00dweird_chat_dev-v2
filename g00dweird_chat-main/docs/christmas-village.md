@@ -2,7 +2,9 @@
 
 Open `/christmas-lab` to preview the same scene that runs in `/r/christmas`. The lab works without a chat login. Changes in the lab last until the page reloads. To keep a setting in the room, update `DEFAULTS` in [village.js](../frontend/src/worlds/christmas/village.js).
 
-The default room uses 192% branch sway, 199% river current and 179% snowfall. The lighting sliders set the base levels and the moon's starting position. Over 89 seconds the village lights run through three different fades, reaching 300% twice and going fully dark for two or three seconds at a time. The moonlight peaks during those rests and dims during the bright spells. The moon travels from left to right every three minutes. The aurora moves independently.
+The **Base** column sets each control's starting level. **Live** shows the current values sent to the renderer. Branch sway starts at 192%, river current at 199% and snowfall at 179%. They rise and ease back independently over 22, 31 and 29 seconds, favoring stronger motion. Setting a motion control to zero stops that effect.
+
+The moon crosses the sky every three minutes. Its horizontal position drives both lighting levels, including when you move it in the lab. At the default settings the village reaches 300% with no moonlight six times per crossing, including the entire offscreen wrap. The lamps soften as the moon rises and glow again behind the tallest summit. At other points the village briefly sleeps under the moon. Both lights go out together for about a second twice per crossing. The aurora moves independently.
 
 ## Working with the layers
 

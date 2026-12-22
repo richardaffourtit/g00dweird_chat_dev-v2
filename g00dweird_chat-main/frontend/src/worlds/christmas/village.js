@@ -69,54 +69,75 @@ export const COTTAGES = {
 export const TREE = { x: 455, y: 89, width: 354, height: 472 };
 export const LAMPS = [[102, 688], [1150, 688]];
 
-// [seconds, intensity]. Unevenly spaced swells and short rests between
-// fades. The two ends match in brightness and velocity at the loop seam.
-const LIGHT_CUES = [
-    [0, 1.22], [6, 3], [9, 3], [16, .55], [20, 0], [22, 0],
-    [27, 1.3], [35, 2.45], [40, 2.45], [48, .75], [54, 0], [57, 0],
-    [61, 1.1], [67, 3], [71, 3], [77, .46], [81, 0], [83, 0],
-    [89, 1.22],
-];
-export const LIGHT_CYCLE = LIGHT_CUES[LIGHT_CUES.length - 1][0];
-// Opposite the village peaks and troughs. The moon eases through each
-// hold, spreading a much smaller change over the whole rise or fall.
-const MOON_CUES = [
-    [0, 1], [7.5, .81], [21, 1.18], [37.5, .86],
-    [55.5, 1.18], [69, .81], [82, 1.18], [LIGHT_CYCLE, 1],
-];
 export const MOON_TRAVEL = 180;
 const MOON_MARGIN = 72;
 
+// [moon center in artwork pixels, village light, moonlight]. The lights
+// follow the moon in the sky and river, even when scrubbed in the lab.
+// Keep the lights constant from the last sliver until the next moonrise.
+const LIGHT_CUES = [
+    [-MOON_MARGIN, 3, 0], [-39, 3, 0],
+    [24, .54, 1.24], [57, 1.36, .88], [101, 0, 1.52], [111, 0, 1.52],
+    [162, 3, 0], [179, 3, 0], [227, .33, 1.32], [265, 1.73, .73],
+    [310, .26, 1.43], [338, 0, 0], [346, 0, 0], [379, .48, 1.18],
+    [422, 3, 0], [439, 3, 0], [497, .12, 1.48],
+    [SIZE * DEFAULTS.moonX, DEFAULTS.lanterns, DEFAULTS.moonlight],
+    [585, 3, 0], [598, 3, 0], [643, 0, 1.5], [654, 0, 1.5],
+    // A beat of starlight before the first lamps come back.
+    [668, .31, .89], [683, 0, 0], [692, 0, 0], [726, .46, 1.19],
+    [767, 3, 0], [781, 3, 0], [828, .23, 1.46],
+    // The crescent passes behind the tallest summit at x = 898.
+    [898, 2.34, .61], [949, .38, 1.34],
+    [1002, 3, 0], [1015, 3, 0], [1061, 0, 1.52], [1071, 0, 1.52],
+    [1118, 2.36, .48], [1163, .28, 1.4], [1212, 1.73, .69],
+    [SIZE + 39, 3, 0], [SIZE + MOON_MARGIN, 3, 0],
+];
+
+// Different periods keep the gusts, current and snowfall from cresting
+// together. Short lulls give way to longer stretches of strong motion.
+const WIND = [[0, DEFAULTS.wind], [4, 2.98], [9, 2.26], [13, 2.91], [18, 1.35], [22, DEFAULTS.wind]];
+const CURRENT = [[0, DEFAULTS.current], [7, 2.78], [11, 1.62], [17, 2.97], [22, 2.31], [26, 2.86], [31, DEFAULTS.current]];
+const SNOW = [[0, DEFAULTS.snow], [5, 2], [9, 1.84], [14, 2], [19, 1.55], [24, 2], [29, DEFAULTS.snow]];
+
 function ease(t) {
-    return t * t * t * (t * (6 * t - 15) + 10);
+    return t * t * (3 - 2 * t);
 }
 
-function sampleCues(cues, t) {
-    const next = cues.findIndex(([at]) => at > t);
-    const [start, from] = cues[next - 1];
-    const [end, to] = cues[next];
-    return from + (to - from) * ease((t - start) / (end - start));
+function sample(cues, at, column = 1) {
+    let i = 1;
+    while (i < cues.length - 1 && cues[i][0] < at) i++;
+    const a = cues[i - 1];
+    const b = cues[i];
+    if (a[column] === b[column]) return a[column];
+    const t = ease((at - a[0]) / (b[0] - a[0]));
+    return a[column] * (1 - t) + b[column] * t;
 }
 
-export function lightingAt(time, settings) {
-    const t = time % LIGHT_CYCLE;
-    return {
-        ...settings,
-        lanterns: Math.min(3, sampleCues(LIGHT_CUES, t) * (settings.lanterns / DEFAULTS.lanterns)),
-        moonlight: Math.min(3, sampleCues(MOON_CUES, t) * settings.moonlight),
-    };
+function motion(cues, time, setting, max) {
+    const t = time % cues[cues.length - 1][0];
+    return Math.min(max, sample(cues, t) * (setting / cues[0][1]));
 }
 
 export function moonPosition(time, position, visible = true) {
-    // Let the entire crescent leave the sky before it crosses the seam.
     const span = SIZE + 2 * MOON_MARGIN;
     const x = (SIZE * position + MOON_MARGIN + time * span / MOON_TRAVEL) % span - MOON_MARGIN;
     const progress = (x + MOON_MARGIN) / span;
     const y = 65 - 19 * Math.sin(Math.PI * progress);
-    // Fade the halo and directional light at the edges, keeping the cool
-    // ambient light continuous while the moon passes behind the horizon.
     const edge = ease(Math.min(1, Math.min(progress, 1 - progress) * span / 115));
     return [x, y, visible ? edge : 0];
+}
+
+export function sceneAt(time, controls, moonVisible = true) {
+    const moon = moonPosition(time, controls.moonX, moonVisible);
+    return {
+        ...controls,
+        moon,
+        lanterns: Math.min(3, sample(LIGHT_CUES, moon[0]) * (controls.lanterns / DEFAULTS.lanterns)),
+        moonlight: Math.min(3, sample(LIGHT_CUES, moon[0], 2) * (controls.moonlight / DEFAULTS.moonlight)),
+        wind: motion(WIND, time, controls.wind, 3),
+        current: motion(CURRENT, time, controls.current, 3),
+        snow: motion(SNOW, time, controls.snow, 2),
+    };
 }
 
 export function sway(time, phase, tier, wind) {

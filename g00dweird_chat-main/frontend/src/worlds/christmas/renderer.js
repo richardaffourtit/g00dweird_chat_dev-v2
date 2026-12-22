@@ -1,4 +1,4 @@
-import { ASSETS, SIZE, lightingAt, moonPosition } from "./village";
+import { ASSETS, SIZE } from "./village";
 import { paintVillage } from "./paintVillage";
 import { MATERIAL, vertex, fragment, resolveVertex, resolveFragment } from "./shaders";
 
@@ -49,7 +49,7 @@ export function createRenderer(canvas, art) {
 
     try {
         const layer = program(vertex, fragment,
-            ["box", "time", "flow", "size", "kind", "tint", "bend", "moon", "moonArt", "moonlight", "lanterns"]);
+            ["box", "time", "flow", "size", "kind", "tint", "bend", "flakeCount", "moon", "moonArt", "moonlight", "lanterns"]);
         const output = program(resolveVertex, resolveFragment, ["exposure"]);
         const textures = Object.fromEntries(ASSETS.map((id) => [id, texture(art[id])]));
         // Keep the same crescent available to the water pass as a second texture.
@@ -95,13 +95,12 @@ export function createRenderer(canvas, art) {
             },
             flakes(count) {
                 gl.uniform1i(layer.kind, MATERIAL.snow);
+                gl.uniform1f(layer.flakeCount, count);
                 gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
             },
         };
 
-        function render(controls, hidden, time, flow) {
-            const settings = lightingAt(time, controls);
-            const moon = moonPosition(time, settings.moonX, !hidden.includes("moon"));
+        function render(settings, hidden, time, flow) {
             gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
             gl.bindTexture(gl.TEXTURE_2D, textures.sky);
             gl.enable(gl.BLEND);
@@ -112,10 +111,10 @@ export function createRenderer(canvas, art) {
             gl.uniform1f(layer.time, time);
             gl.uniform1f(layer.flow, flow);
             gl.uniform1f(layer.size, SIZE);
-            gl.uniform3f(layer.moon, ...moon);
+            gl.uniform3f(layer.moon, ...settings.moon);
             gl.uniform1f(layer.moonlight, settings.moonlight);
             gl.uniform1f(layer.lanterns, settings.lanterns);
-            paintVillage(painter, settings, hidden, time, moon);
+            paintVillage(painter, settings, hidden, time);
 
             gl.bindFramebuffer(gl.FRAMEBUFFER, null);
             gl.disable(gl.BLEND);

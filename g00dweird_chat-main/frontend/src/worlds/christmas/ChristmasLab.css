@@ -80,15 +80,18 @@
 }
 .village-sliders section + section { --accent: var(--frost); border-top: 1px solid var(--line); }
 .village-sliders h2 { margin: clamp(12px, 2.6vh, 28px) 0 12px; color: var(--accent); font-size: 13px; }
-.village-sliders label {
+.village-sliders h2, .village-sliders label {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: 1fr 64px 64px;
     align-items: center;
+}
+.village-sliders label {
     align-content: center;
     margin-bottom: 8px;
 }
 
-.village-sliders label span { color: var(--accent); font: 13px monospace; }
+.village-sliders span { text-align: right; font: 13px monospace; color: #a8bad5; }
+.village-sliders span:last-of-type { color: var(--accent); }
 .village-sliders input {
     grid-column: 1 / -1;
     appearance: none;

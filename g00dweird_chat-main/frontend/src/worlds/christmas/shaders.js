@@ -5,6 +5,7 @@ export const MATERIAL = { surface: 0, sky: 1, moon: 2, water: 3, lit: 4, bough: 
 export const vertex = `#version 300 es
 uniform vec4 box;
 uniform float bend;
+uniform float flakeCount;
 uniform float time;
 uniform highp int kind;
 uniform float size;
@@ -28,7 +29,8 @@ void main() {
         float speed = .024 + depth * .039;
         float y = fract(seed(4.3 * i) + time * speed);
         float x = fract(seed(i) + sin(time * 1.12 + i) * .009 + y * .064);
-        float width = 1.9 + depth * 4.1;
+        // Ease new flakes into view without restarting the ones already falling.
+        float width = (1.9 + depth * 4.1) * smoothstep(0., 12., flakeCount - float(gl_InstanceID));
         world = vec2(x, y) * (size + 12.) - 6. + width * uv;
     }
     gl_Position = vec4((world / size * 2. - 1.) * vec2(1., -1.), 0., 1.);
@@ -126,13 +128,14 @@ void main() {
     // windows, incandescent bulbs and their reflections in the river.
     vec3 base = texel.rgb * texel.rgb;
     float nearMoon = moon.z * (1. - smoothstep(0., 1050., distance(world, moon.xy)));
-    vec3 ambient = vec3(.23, .29, .42) + moonlight * vec3(.68, .65, .59) * (.87 + .32 * nearMoon);
+    // Leave just enough blue skylight to read the paths when both lights sleep.
+    vec3 ambient = vec3(.085, .115, .245) + moonlight * vec3(.82, .82, .76) * (.87 + .32 * nearMoon);
     vec3 light = base * ambient;
     if (kind == ${MATERIAL.lit} || kind == ${MATERIAL.water} || kind == ${MATERIAL.tree}) {
         // The snowy roofs are as bright as the panes, but much cooler.
         float hot = smoothstep(.45, .93, texel.r) * smoothstep(.27, .75, texel.g)
             * smoothstep(.012, .12, texel.r - texel.b);
-        float flame = .95 + .08 * sin(time * 3. + floor(world.x / 56.));
+        float flame = .94 + .18 * sin(time * 1.55 + floor(world.x / 56.));
         if (kind == ${MATERIAL.tree}) flame = .95 + .68 * sin(time * 3.6 + floor(world.y / 14.) + world.x * .03);
         vec3 emission = base * vec3(2.1, 1.46, .85);
         // Keep the warm reflections below the moon's silver trail.

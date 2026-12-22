@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
-import { DEFAULTS } from "./village";
+import { DEFAULTS, sceneAt } from "./village";
 import { createRenderer, loadArt } from "./renderer";
 
 const ALL_VISIBLE = [];
 
-function ChristmasScene({ settings = DEFAULTS, hidden = ALL_VISIBLE, paused, onStatus }) {
+function ChristmasScene({ settings = DEFAULTS, hidden = ALL_VISIBLE, paused, onStatus, onSample }) {
     const canvas = useRef(null);
     const controls = useRef({ settings, hidden, paused });
     const refresh = useRef(null);
@@ -26,6 +26,7 @@ function ChristmasScene({ settings = DEFAULTS, hidden = ALL_VISIBLE, paused, onS
         let last = null;
         let time = 0;
         let flow = 0;
+        let sampled = -1;
         const moving = () => !(controls.current.paused ?? motion.matches);
 
         function stop() {
@@ -53,8 +54,15 @@ function ChristmasScene({ settings = DEFAULTS, hidden = ALL_VISIBLE, paused, onS
             const delta = !playing || last === null ? 0 : Math.min((now - last) / 1000, .12);
             last = playing ? now : null;
             time += delta;
-            flow += delta * current.current;
-            renderer.render(current, disabled, time, flow);
+            const frame = sceneAt(time, current, !disabled.includes("moon"));
+            // Accumulate the changing speed so easing the river never reverses a ripple.
+            flow += delta * frame.current;
+            renderer.render(frame, disabled, time, flow);
+            // Only the lab requests readings. Keep its meters independent of the render rate.
+            if (onSample && (force || time - sampled >= .2)) {
+                sampled = time;
+                onSample(frame);
+            }
         }
         function sync() {
             if (!visible || document.hidden) return stop();
@@ -106,7 +114,7 @@ function ChristmasScene({ settings = DEFAULTS, hidden = ALL_VISIBLE, paused, onS
             renderer?.dispose();
             renderer = null;
         };
-    }, []);
+    }, [onSample]);
 
     return (
         <div
