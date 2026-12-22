@@ -58,6 +58,7 @@ function useChatBounds(mobile) {
     const [b, setB] = useState(() => computeBounds(mobile));
     useEffect(() => {
         const on = () => setB(computeBounds(mobile));
+        on();
         window.addEventListener("resize", on);
         return () => window.removeEventListener("resize", on);
     }, [mobile]);
@@ -89,11 +90,27 @@ export default function ChatWindow({
 }) {
     const mobile = useIsMobile();
     const bounds = useChatBounds(mobile);
+    const village = room.theme === "christmas";
+    // The river runs along the bottom of the square. Reserve the transcript
+    // below the art instead of obscuring it, including in portrait windows.
+    const overlay = CHAT_COMPOSE_OVERLAY_H + CHAT_RESIZE_BAR_H;
+    const viewport = useRef(null);
+    const [panel, setPanel] = useState(null);
+    useEffect(() => {
+        if (!village) return undefined;
+        const observer = new ResizeObserver(([entry]) => setPanel(entry.contentRect));
+        observer.observe(viewport.current);
+        return () => observer.disconnect();
+    }, [village]);
+    const sideInset = village && !mobile ? Math.max(0, Math.min(DEFAULT_CHAT_HEIGHT + overlay, bounds.w - 560)) : 0;
     const [text, setText] = useState("");
     const [showEmotes, setShowEmotes] = useState(false);
     const [showUsers, setShowUsers] = useState(false);
     const [fullfunk, setFullfunk] = useState(false);
-    const [chatH, setChatH] = useState(DEFAULT_CHAT_HEIGHT);
+    const [manualHeight, setChatH] = useState(null);
+    const preferred = mobile && village && panel ? panel.height - overlay - panel.width : DEFAULT_CHAT_HEIGHT;
+    const limit = village && panel ? Math.min(MAX_CHAT, panel.height - overlay - 160) : MAX_CHAT;
+    const chatH = Math.max(MIN_CHAT, Math.min(limit, manualHeight ?? preferred));
     const [resizing, setResizing] = useState(false);
     const [killMode, setKillMode] = useState(() => {
         try { return localStorage.getItem("g00d_kill_mode") === "1"; }
@@ -241,9 +258,9 @@ export default function ChatWindow({
         <Win95Window
             title={`g00dweird chat - [ ${room.name} ]`}
             testId="chat-window"
-            initialX={bounds.x}
+            initialX={bounds.x + sideInset / 2}
             initialY={bounds.y}
-            width={bounds.w}
+            width={bounds.w - sideInset}
             height={bounds.h}
             onClose={onClose}
             requestFocus={requestFocus}
@@ -290,6 +307,7 @@ export default function ChatWindow({
 
                 <div className="flex flex-col flex-1" style={{ minWidth: 0, minHeight: 0 }}>
                     <div
+                        ref={viewport}
                         className="w95-bevel-inset"
                         style={{
                             padding: 0,
@@ -316,8 +334,8 @@ export default function ChatWindow({
                             chatMessages={messages}
                             sendWS={send}
                             restStance={restStance}
-                            bottomInset={0}
-                            fitMode={mobile ? "cover" : "contain"}
+                            bottomInset={village ? chatH + overlay : 0}
+                            fitMode={mobile && !village ? "cover" : "contain"}
                         />
 
                         {/* Resize handle (drag bar above chat overlay) */}

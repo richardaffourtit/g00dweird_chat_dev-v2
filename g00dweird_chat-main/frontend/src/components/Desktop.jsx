@@ -137,7 +137,7 @@ export default function Desktop({ user, onLogout }) {
                 setRooms(rs);
                 if (!activeRoom && rs.length) {
                     const requestedRoom = rs.find((room) => room.id === urlRoomId);
-                    const defaultRoom = rs.find((room) => room.id === "halloween") || rs[0];
+                    const defaultRoom = rs.find((room) => room.id === "christmas") || rs[0];
                     setActiveRoom(requestedRoom || defaultRoom);
                 }
             })

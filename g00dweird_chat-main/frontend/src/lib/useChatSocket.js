@@ -3,6 +3,11 @@ import { wsUrl } from "./api";
 
 const PREVIEW_MOCK = process.env.REACT_APP_PREVIEW_MOCK === "1";
 
+const PREVIEW_ARRIVALS = {
+    halloween: { player: { x: 500, y: 320 }, bot: { x: 580, y: 330 } },
+    christmas: { player: { x: 446, y: 323 }, bot: { x: 696, y: 315 } },
+};
+
 const PREVIEW_WEIRDBOT_SAYINGS = [
     "PSA: the chairs are gossiping about the ceiling.",
     "breaking news: a tiny wizard was spotted in the vending machine.",
@@ -371,6 +376,7 @@ export function useChatSocket({ user, room, avatarUrl, spriteId, animId }) {
                 setBotIdleLater("talk", 5200);
             };
             const firstThought = pick(PREVIEW_WEIRDBOT_THINKS);
+            const arrival = PREVIEW_ARRIVALS[roomId];
             setConnected(true);
             setMessages([{
                 type: "chat",
@@ -389,8 +395,7 @@ export function useChatSocket({ user, room, avatarUrl, spriteId, animId }) {
                     anim_id: animId || null,
                     anim_stance: "idle",
                     facing: "right",
-                    x: roomId === "halloween" ? 500 : 42,
-                    y: roomId === "halloween" ? 320 : 58,
+                    ...(arrival?.player ?? { x: 42, y: 58 }),
                 },
                 {
                     user_id: botUid,
@@ -400,8 +405,7 @@ export function useChatSocket({ user, room, avatarUrl, spriteId, animId }) {
                     anim_id: "weirdbot",
                     anim_stance: "think",
                     facing: "right",
-                    x: roomId === "halloween" ? 580 : 250,
-                    y: roomId === "halloween" ? 330 : 250,
+                    ...(arrival?.bot ?? { x: 250, y: 250 }),
                     thought: firstThought,
                     thought_fullfunk: false,
                 },

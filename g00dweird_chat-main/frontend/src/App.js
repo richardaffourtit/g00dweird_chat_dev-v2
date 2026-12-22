@@ -8,6 +8,8 @@ import ProfilePage from "./components/ProfilePage";
 import SpriteLab from "./components/SpriteLab";
 import EnchantedForestWorld from "./components/EnchantedForestWorld";
 
+const ChristmasLab = React.lazy(() => import("./worlds/christmas/ChristmasLab"));
+
 function Shell() {
     const [user, setUser] = useState(null);
     const [loaded, setLoaded] = useState(false);
@@ -58,6 +60,9 @@ export default function App() {
                     <Route path="/u/:nickname" element={<ProfilePage />} />
                     <Route path="/guestbook" element={<Shell />} />
                     <Route path="/sprite-lab" element={<SpriteLab />} />
+                    <Route path="/christmas-lab" element={
+                        <React.Suspense fallback={null}><ChristmasLab /></React.Suspense>
+                    } />
                 </Routes>
             </BrowserRouter>
         </div>

@@ -24,6 +24,7 @@ const PREVIEW_ROOMS = [
     { id: "jungle", name: "JUNGLE", tagline: "green signal overgrowth", theme: "jungle", bg_url: "/worlds/jungle.png", icon_url: "/assets/world-icons/jungle.png" },
     { id: "spiderweb", name: "SPIDERWEB", tagline: "sticky hallway of whispers", theme: "spiderweb", bg_url: "/worlds/spiderweb.png", icon_url: "/world_icons/spiderweb.png" },
     { id: "halloween", name: "Halloween Town", tagline: "crooked rooftops, pumpkin grins, midnight mischief", theme: "halloween", bg_url: "/worlds/halloween.png", icon_url: "/assets/world-icons/halloween.png" },
+    { id: "christmas", name: "Christmas Village", tagline: "snowy rooftops, candlelight, and a wish on the tree", theme: "christmas", bg_url: "/worlds/christmas.png", icon_url: "/assets/world-icons/christmas.png" },
     { id: "liminal-backroom", name: "LIMINAL BACKROOM", tagline: "final form: the room remembers wrong", theme: "liminal-backroom", bg_url: "/worlds/liminal-backroom.png", icon_url: "/assets/world-icons/liminal-backroom.png" },
     { id: "inspiration-theatre", name: "INSPIRATION THEATRE", tagline: "groupwatch weird together", theme: "inspiration-theatre", bg_url: "/worlds/inspiration-theatre.png", icon_url: "/world_icons/inspiration-theatre.png" },
 ];

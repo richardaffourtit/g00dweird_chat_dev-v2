@@ -14,4 +14,5 @@ export const WORLD_ICON_URLS = {
     jungle: "/assets/world-icons/jungle.png",
     "liminal-backroom": "/assets/world-icons/liminal-backroom.png",
     halloween: "/assets/world-icons/halloween.png",
+    christmas: "/assets/world-icons/christmas.png",
 };

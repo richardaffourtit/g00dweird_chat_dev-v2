@@ -33,7 +33,10 @@ describe("frontend API environment config", () => {
         expect(API).toBe("https://legacy-api.g00dweird.com/api");
     });
 
-    test("Halloween Town is available in the local preview room picker", async () => {
+    test.each([
+        ["halloween", "Halloween Town", "crooked rooftops, pumpkin grins, midnight mischief"],
+        ["christmas", "Christmas Village", "snowy rooftops, candlelight, and a wish on the tree"],
+    ])("%s is available in the local preview room picker", async (id, name, tagline) => {
         process.env = {
             ...originalEnv,
             VITE_PREVIEW_MOCK: "1",
@@ -42,14 +45,14 @@ describe("frontend API environment config", () => {
         const { listRooms } = require("./api");
         const rooms = await listRooms();
 
-        expect(rooms.filter((room) => room.id === "halloween")).toEqual([
+        expect(rooms.filter((room) => room.id === id)).toEqual([
             {
-                id: "halloween",
-                name: "Halloween Town",
-                tagline: "crooked rooftops, pumpkin grins, midnight mischief",
-                theme: "halloween",
-                bg_url: "/worlds/halloween.png",
-                icon_url: "/assets/world-icons/halloween.png",
+                id,
+                name,
+                tagline,
+                theme: id,
+                bg_url: `/worlds/${id}.png`,
+                icon_url: `/assets/world-icons/${id}.png`,
             },
         ]);
     });

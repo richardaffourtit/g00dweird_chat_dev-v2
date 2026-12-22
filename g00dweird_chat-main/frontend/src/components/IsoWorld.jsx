@@ -26,6 +26,7 @@ const MemoLiminalPhase4Scene = React.memo(LiminalPhase4Scene);
 const MemoNeoclassickPhase2Scene = React.memo(NeoclassickPhase2Scene);
 const MemoWWWorldScene = React.memo(WWWorldScene);
 const MemoHalloweenScene = React.memo(HalloweenScene);
+const ChristmasScene = React.lazy(() => import("../worlds/christmas/ChristmasScene"));
 
 function frameNow() {
     if (typeof window !== "undefined" && typeof window.performance?.now === "function") {
@@ -179,6 +180,7 @@ const THEME_ACCENT = {
     jungle: "#4ae053",
     spiderweb: "#b86cff",
     halloween: "#ffad4a",
+    christmas: "#9beaff",
     "liminal-backroom": "#ffd47b",
     "inspiration-theatre": "#ff0033",
     wwworld: "#38ff4b",
@@ -1666,7 +1668,7 @@ export default function IsoWorld({
             style={{
                 // Keep every scene layer below the sibling chat overlays.
                 isolation: "isolate",
-                backgroundColor: "#111",
+                backgroundColor: room?.theme === "christmas" ? "#07143a" : "#111",
                 imageRendering: "pixelated",
                 cursor: isBasketballCourt && hoopsMode ? "crosshair" : hoveringWorldReaction ? "help" : undefined,
                 touchAction: isBasketballCourt && hoopsMode ? "none" : undefined,
@@ -1787,6 +1789,9 @@ export default function IsoWorld({
                 {room?.theme === "hello" && <MemoHelloLivingScene />}
                 {room?.theme === "spiderweb" && <MemoSpiderwebPhase2Scene />}
                 {room?.theme === "halloween" && <MemoHalloweenScene />}
+                {room?.theme === "christmas" && (
+                    <React.Suspense fallback={null}><ChristmasScene /></React.Suspense>
+                )}
                 {room?.theme === "neoclassick-world" && <MemoNeoclassickPhase2Scene />}
                 {room?.theme === "wwworld" && (
                     <MemoWWWorldScene
@@ -1854,7 +1859,7 @@ export default function IsoWorld({
 
             {room && (
                 <div
-                    className="absolute top-1 left-1 px-1 font-pixel blink"
+                    className={`absolute ${room.theme === "christmas" ? "bottom-1" : "top-1"} left-1 px-1 font-pixel blink`}
                     style={{
                         background: "rgba(0,0,0,0.65)",
                         color: accent,
